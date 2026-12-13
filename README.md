@@ -2,21 +2,22 @@
 
 <div align="center">
 
-# Read now or later.
+# One click. No typing.
 
-An alert arrives while you’re busy.<br>Get a reminder without typing a reply.
+Your backup just finished. You’re still in a meeting.<br>Want a reminder when you have a minute?
 
-**Hermes Click puts three buttons on automatic alerts in your private Telegram chat.**
+**Hermes Click lets you mark alerts as read, snooze them for five minutes or dismiss them in a private Telegram chat.**
 
 **English** · [Português](README.pt-BR.md)
 
+[![GitHub stars](https://img.shields.io/github/stars/pedroberaldo87/Hermes-Click?style=for-the-badge&logo=github)](https://github.com/pedroberaldo87/Hermes-Click/stargazers)
 [![MIT](https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge)](LICENSE)
 ![Hermes Agent ≥ 1.0.2](https://img.shields.io/badge/Hermes_Agent-%E2%89%A5_1.0.2-blueviolet?style=for-the-badge)
 ![Telegram](https://img.shields.io/badge/Telegram-private_chat-168ACD?style=for-the-badge)
 
 [Features](#features) · [Installation](#installation) · [Usage](#usage) · [Privacy](#privacy-and-disclosure) · [How it works](#how-it-works)
 
-If Click helps you, star this repository to help others find it.
+**Star this repository to help others find Hermes Click.**
 
 </div>
 
@@ -24,21 +25,20 @@ If Click helps you, star this repository to help others find it.
 
 ### What Hermes Click does
 
-| Mark read | Remind in 5 min | Dismiss |
-| :--- | :--- | :--- |
-| Record that you read it. | Schedule one reminder. | Close just this alert. |
+<table>
+<tr>
+<td width="50%" valign="top">
+<ul><li><b>Choose which cron jobs send alerts</b></li><li><b>Send alerts from local scripts</b></li></ul>
+</td>
+<td width="50%" valign="top">
+<ul><li><b>Get one reminder per alert</b></li><li><b>Save choices locally</b></li></ul>
+</td>
+</tr>
+</table>
 
-**You decide what needs another look without leaving Telegram.**
+**Dismiss this alert without muting the next one.**
 
-```text
-Alert · backup:weekly-12
-Backup finished.
-
-Local choice only. No approval.
-[ Mark read ] [ Remind in 5 min ] [ Dismiss ]
-```
-
-<sub>Text example, not a screenshot. Click’s interface is in English.</sub>
+<p align="center"><sub>One private chat. Buttons and receipts are in English.</sub></p>
 
 ## About
 
@@ -50,34 +50,41 @@ Local choice only. No approval.
 | Schedules a reminder due in five minutes | guarantee an exact delivery time |
 
 > [!WARNING]
-> The first valid tap counts immediately. The popup and message edit are receipts. No button approves work, runs commands or asks an agent to act.
+> The first valid tap counts. Click tries to confirm it with a pop-up and a message edit. No button approves work, runs commands or asks an agent to act.
 
 > [!NOTE]
 > **Tested** on Linux and macOS with simulated Telegram. [Test cases](tests/test_click.py)
 
 ## Features
 
-<table><tr>
+<table>
+<tr>
 <td width="50%" valign="top">
-<h3>Come back to one alert</h3>
-The reminder stays queued across restarts.
-<ul><li>One reminder per alert</li><li>Only Mark read on reminders</li></ul>
-<kbd>Telegram</kbd>
+<img src="docs/alert.png" width="100%" alt="Telegram alert with three buttons">
+<h3>Decide now or later</h3>
+<p>Tap <b>Remind in 5 min</b> if you’re busy.</p>
+<ul><li>Mark read records that you saw it</li><li>Dismiss closes this alert</li></ul>
+<p><kbd>Telegram</kbd></p>
 </td>
 <td width="50%" valign="top">
-<h3>Choose what reaches you</h3>
-Route individual jobs or send local events.
-<ul><li>Match jobs by ID</li><li>Skip duplicate events</li></ul>
-<kbd>Hermes cron</kbd> <kbd>CLI</kbd>
-</td></tr></table>
+<img src="docs/receipt.png" width="100%" alt="Reminder confirmation">
+<h3>Check the time</h3>
+<p>The receipt shows when your reminder is due.</p>
+<ul><li>Time shown in UTC</li><li>Only Mark read on reminders</li></ul>
+<p><kbd>Telegram</kbd></p>
+</td>
+</tr>
+</table>
 
-<details><summary>Coverage and limits</summary>
+<details><summary>Features and test coverage</summary>
 
+- Pending reminders survive gateway restarts.
+- Click filters duplicate events and accepts only the jobs you select for cron delivery.
 - **12 tests passed three times on each platform.**
   - Linux: Docker, Python 3.14, python-telegram-bot 22.6.
   - macOS: real Hermes 1.0.2 plugin loader and cron scheduler.
 - Cases include competing taps, replay, restarts, lost edits, route checks and file permissions.
-- No live Telegram or catalog installation test for this version.
+- In a live Telegram chat, a local alert arrived with three buttons. Tapping **Remind in 5 min** scheduled the reminder and updated the message. Catalog installation has not been tested.
 - AI-assisted translation; no native-speaker review confirmed.
 
 </details>
@@ -90,28 +97,45 @@ Route individual jobs or send local events.
 | Python 3.11+ | Hermes environment with Telegram dependencies |
 | Telegram gateway | Start a private chat with your working bot first. |
 
-1. Copy the repository contents except `.git` to `plugins/hermes-click` under the active profile.
-2. In that profile, run `hermes plugins enable hermes-click --no-allow-tool-override`.
-3. Configure the recipient below before restarting the gateway.
+1. Download and extract the repository. Open a terminal in its root folder.
+2. Check that `HERMES_HOME` points to your active profile. The default is `~/.hermes`.
+3. For a fresh install, run this block. Keep the terminal open for setup.
+
+```sh
+PROFILE=${HERMES_HOME:-$HOME/.hermes}
+DIR="$PROFILE/plugins/hermes-click"
+mkdir -p "$PROFILE/plugins" &&
+  mkdir "$DIR" &&
+  cp __init__.py plugin.yaml \
+    "$DIR/" &&
+  hermes plugins enable \
+    hermes-click \
+    --no-allow-tool-override
+```
 
 ## Configuration
 
 - Use the absolute profile path without symlinks. You must own it, with mode `0700`.
 - Replace both numeric IDs and `daily` with your own values. Use the bot ID, **never its token**.
 
+For local alerts only, leave out `--job daily`.
+
 ```sh
-PROFILE="${HERMES_HOME:-$HOME/.hermes}"
-CLICK="$PROFILE/plugins/hermes-click/__init__.py"
-python3 "$CLICK" --home "$PROFILE" init \
+click_alert() {
+  python3 "$DIR/__init__.py" \
+    --home "$PROFILE" "$@"
+}
+click_alert init \
   --bot 51 --user 42 --job daily
 hermes config set \
-  platforms.hermesclick.enabled true
+  platforms.hermesclick.enabled \
+  true
 ```
 
 Restart the gateway when safe. Run this twice several seconds apart and check that `heartbeat` advances before routing a job.
 
 ```sh
-python3 "$CLICK" --home "$PROFILE" status
+click_alert status
 ```
 
 <details><summary>Job selection, troubleshooting and removal</summary>
@@ -133,13 +157,15 @@ python3 "$CLICK" --home "$PROFILE" status
 | Local script | Send one JSON object on standard input in the same shell. |
 
 ```sh
-python3 "$CLICK" --home "$PROFILE" emit <<'JSON'
+click_alert emit <<'JSON'
 {
   "event": "backup:weekly-12",
   "summary": "Backup finished."
 }
 JSON
 ```
+
+Try the same event again. You should see `duplicate` instead of a second alert.
 
 > [!WARNING]
 > `queued` means local acceptance, not Telegram delivery. Cron needs a heartbeat at most 20 seconds old. Local events can queue offline. Click has no fallback destination.
@@ -178,21 +204,26 @@ JSON
 
 ## How it works
 
-| Hermes cron / CLI ⇄ SQLite ⇄ Hermes gateway ⇄ Telegram |
+| Hermes cron / CLI ⇄ SQLite ⇄ Gateway ⇄ Telegram |
 | :--- |
 
 - `register` connects the `hermesclick` sender and Telegram callback handler inside the gateway.
 - `tick` checks about every four seconds, sends text and binds the message ID before adding buttons. Errors and backlogs can delay delivery.
 - `consume` checks bot, user, chat, message, button hash and seven-day expiry. One transaction consumes all choices for that message and schedules any reminder.
 
+<details><summary>Plugin files</summary>
+
 [Implementation](__init__.py) · [Manifest](plugin.yaml)
+
+</details>
 
 ## Development
 
 From the repository root in the Hermes Python environment:
 
 ```sh
-python -m unittest discover -s tests -v
+python -m unittest discover \
+  -s tests -v
 hermes plugins validate .
 ```
 
