@@ -205,11 +205,15 @@ def register(ctx):
     home = Path(ctx.state.data_dir).parent
     stopped = threading.Event()
     current = None
+    replies = None
+    if hasattr(ctx, 'register_tool'):
+        from .choices import Replies
+        replies = Replies(ctx, lambda: current)
 
     def detach():
         nonlocal current
         if current is not None:
-            task, app, handler = current
+            task, app, handler, _ = current
             current = None
             loop = task.get_loop()
             if not loop.is_closed():
@@ -240,7 +244,10 @@ def register(ctx):
             answer = "Rejected"
             try:
                 if active() and app.running and context.bot is app.bot:
-                    answer = consume(home, app.bot.id, q, time.time())
+                    if replies and isinstance(q.data, str) and q.data.startswith('hc2:'):
+                        answer = await replies.clicked(q, app.bot)
+                    else:
+                        answer = consume(home, app.bot.id, q, time.time())
             except Exception:
                 answer = "Choice not confirmed"
             try:
@@ -248,7 +255,7 @@ def register(ctx):
             except Exception:
                 LOG.warning("Click callback answer unavailable")
 
-        handler = CallbackQueryHandler(clicked, pattern=r"^hc1:")
+        handler = CallbackQueryHandler(clicked, pattern=r"^hc[12]:" if replies else r"^hc1:")
         app.add_handler(handler)
 
         async def worker():
@@ -262,7 +269,7 @@ def register(ctx):
                 await asyncio.sleep(4)
 
         task = asyncio.get_running_loop().create_task(worker())
-        current = (task, app, handler)
+        current = (task, app, handler, adapter)
 
     async def deliver(config, chat_id, text, thread_id=None, media_files=None, **kwargs):
         run = ctx.current_cron_execution()

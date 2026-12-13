@@ -1,6 +1,8 @@
 name: hermes-click
-version: 0.1.0
+version: 0.2.0
 kind: platform
-description: Acknowledge automatic alerts or snooze them for five minutes in a private Telegram chat. Local receipts only.
+description: Custom one-tap answers in private Telegram conversations and local alert receipts.
+provides_tools: [hermes_click]
+provides_hooks: [on_session_reset]
 requires_hermes: ">=1.0.2"
 min_hermes_version: 1.0.2

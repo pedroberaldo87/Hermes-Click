@@ -4,9 +4,9 @@
 
 # Um clique. Sem digitar.
 
-O backup terminou, mas a reunião ainda não.<br>Quer que o Hermes te lembre daqui a pouco?
+Qual atualização você quer ver primeiro?<br>Toque na opção e o Hermes continua a conversa.
 
-**Com o Hermes Click, você marca o alerta como lido, pede um lembrete para daqui a cinco minutos ou dispensa o aviso na conversa privada do Telegram.**
+**Responda a perguntas e gerencie alertas na conversa privada do Telegram.**
 
 [English](README.md) · **Português**
 
@@ -38,7 +38,7 @@ O backup terminou, mas a reunião ainda não.<br>Quer que o Hermes te lembre daq
 
 **Dispense o alerta de agora sem silenciar os próximos.**
 
-<p align="center"><sub>Uma conversa privada. Os botões e as confirmações aparecem em inglês.</sub></p>
+<p align="center"><sub>As opções acompanham o idioma da conversa. Os controles dos alertas locais são em inglês.</sub></p>
 
 ## Sobre
 
@@ -50,12 +50,23 @@ O backup terminou, mas a reunião ainda não.<br>Quer que o Hermes te lembre daq
 | Agenda um lembrete para daqui a cinco minutos | garante entrega no horário exato |
 
 > [!WARNING]
-> O primeiro toque válido já registra a escolha. O Click tenta confirmar com um aviso e uma edição da mensagem. Nenhum botão aprova tarefas, executa comandos ou aciona o agente.
+> O primeiro toque válido conta. Em perguntas, a opção escolhida equivale a uma mensagem sua. Nos alertas locais, o toque só registra a escolha ou agenda o lembrete. Nenhum dos dois substitui uma autorização.
 
 > [!NOTE]
-> **Testado** no Linux e no macOS com Telegram simulado. [Casos de teste](tests/test_click.py)
+> Veja os testes de [conversas](tests/test_choices.py) e [alertas](tests/test_click.py).
 
 ## Recursos
+
+### Escolha o que ler primeiro
+
+Exemplo real do Telegram com dados fictícios. Ao tocar em **Project updates**, você recebe a novidade do projeto na mesma conversa.
+
+<table><tr>
+<td width="50%" valign="top"><img src="docs/choices.png" width="100%" alt="Resumo com duas opções"></td>
+<td width="50%" valign="top"><img src="docs/reply.png" width="100%" alt="Escolha registrada e resposta do Hermes"></td>
+</tr></table>
+
+### Alertas locais
 
 <table>
 <tr>
@@ -80,7 +91,7 @@ O backup terminou, mas a reunião ainda não.<br>Quer que o Hermes te lembre daq
 
 - Os lembretes continuam na fila mesmo se o gateway reiniciar.
 - O Click filtra eventos repetidos e só aceita alertas do cron das tarefas selecionadas.
-- **Os 12 testes passaram três vezes em cada plataforma.**
+- Testes da versão original de alertas:
   - Linux: Docker, Python 3.14, python-telegram-bot 22.6.
   - macOS: carregador de plugins e agendador cron reais do Hermes 1.0.2.
 - Os testes cobrem toques simultâneos e repetidos, reinícios, falhas de edição, rotas e permissões.
@@ -90,6 +101,8 @@ O backup terminou, mas a reunião ainda não.<br>Quer que o Hermes te lembre daq
 </details>
 
 ## Instalação
+
+**[Novidades da versão 0.2.0](CHANGELOG.md)** · As respostas usam duas interfaces internas do Hermes para verificar a conversa e o destino agendado. Mudanças no Hermes podem afetar esse recurso. Instalação manual, não pelo catálogo.
 
 | Requisito | Detalhes |
 | :--- | :--- |
@@ -106,7 +119,7 @@ PROFILE=${HERMES_HOME:-$HOME/.hermes}
 DIR="$PROFILE/plugins/hermes-click"
 mkdir -p "$PROFILE/plugins" &&
   mkdir "$DIR" &&
-  cp __init__.py plugin.yaml \
+  cp __init__.py choices.py plugin.yaml \
     "$DIR/" &&
   hermes plugins enable \
     hermes-click \
@@ -114,6 +127,24 @@ mkdir -p "$PROFILE/plugins" &&
 ```
 
 ## Configuração
+
+### Perguntas na conversa (opcional)
+
+A partir da versão 0.2.0, instale os três arquivos acima juntos. Para atualizar uma instalação manual, faça backup da pasta do plugin e substitua somente esses arquivos. Preserve os bancos de dados. Não é preciso executar `init` para usar apenas perguntas.
+
+A permissão abaixo permite que o plugin envie a resposta ao agente como uma mensagem sua. Ative-a apenas em um plugin de confiança.
+
+```sh
+hermes config set \
+  plugins.entries.hermes-click.allow_gateway_injection \
+  true
+```
+
+Reinicie o gateway quando for seguro e use uma conversa nova. Experimente: “Pergunte se quero um resumo ou o relatório completo”. O Hermes pode usar os botões nativos de `clarify`. Quando a alternativa seria listar opções em texto, `hermes_click` oferece de 2 a 8 respostas. O agente escolhe o formato. Você também pode digitar. Para desativar a permissão, troque `true` por `false` e reinicie o gateway.
+
+Uma rotina com agente pode fazer uma pergunta para um único destinatário privado do Telegram. O toque inicia outro turno na conversa, sem retomar a rotina. A saída de um script não vira uma pergunta automaticamente.
+
+### Alertas locais (opcional)
 
 - Use o caminho absoluto do perfil, sem links simbólicos. A pasta deve pertencer a você e ter modo `0700`.
 - Substitua os dois IDs numéricos e `daily`. Use seu ID pessoal e o ID do bot, **nunca o token**.
@@ -151,6 +182,8 @@ click_alert status
 
 ## Uso
 
+### Alertas locais
+
 | Onde | Como usar |
 | :--- | :--- |
 | Hermes cron | Na tarefa `daily`, use `deliver: hermesclick:daily` e `wrap_response: false`. Troque `daily` pelo ID exato. |
@@ -185,11 +218,13 @@ Envie o mesmo evento de novo. O resultado deve ser `duplicate`, sem criar outro 
 
 ## Privacidade e dados
 
+As opções de conversa expiram em 24 horas. O plugin guarda referências de sessão, rota e hashes em `replies/choices.sqlite` no diretório de dados do plugin. A limpeza dos registros expirados ocorre no próximo acesso ao banco. Isso não apaga o histórico do Telegram nem do Hermes.
+
 | Onde | Dados |
 | :--- | :--- |
 | Telegram | ID do evento, texto, botões, respostas aos toques e confirmações pelo bot do gateway |
 | SQLite | `plugin-data/hermes-click/events.db` em texto claro e arquivo temporário de transações no perfil |
-| Agente | O Click não envia escolhas ao modelo. Respostas comuns seguem as regras do gateway. |
+| Agente | A pergunta e a resposta escolhida entram na conversa e podem chegar ao provedor do modelo. Os recibos de alertas locais não são encaminhados ao agente. |
 
 <details><summary>Acesso e retenção</summary>
 

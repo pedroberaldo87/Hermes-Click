@@ -4,9 +4,9 @@
 
 # One click. No typing.
 
-Your backup just finished. You’re still in a meeting.<br>Want a reminder when you have a minute?
+Which update would you like to see first?<br>Tap an option and Hermes picks up the conversation.
 
-**Hermes Click lets you mark alerts as read, snooze them for five minutes or dismiss them in a private Telegram chat.**
+**Answer questions and manage alerts in a private Telegram chat with Hermes Click.**
 
 **English** · [Português](README.pt-BR.md)
 
@@ -38,7 +38,7 @@ Your backup just finished. You’re still in a meeting.<br>Want a reminder when 
 
 **Dismiss this alert without muting the next one.**
 
-<p align="center"><sub>One private chat. Buttons and receipts are in English.</sub></p>
+<p align="center"><sub>Answer in your language. Local alert controls are in English.</sub></p>
 
 ## About
 
@@ -50,12 +50,23 @@ Your backup just finished. You’re still in a meeting.<br>Want a reminder when 
 | Schedules a reminder due in five minutes | guarantee an exact delivery time |
 
 > [!WARNING]
-> The first valid tap counts. Click tries to confirm it with a pop-up and a message edit. No button approves work, runs commands or asks an agent to act.
+> The first valid tap counts. A conversational choice acts like a message from you. A local alert button only records a choice or schedules a reminder. Neither replaces an approval.
 
 > [!NOTE]
-> **Tested** on Linux and macOS with simulated Telegram. [Test cases](tests/test_click.py)
+> See the [conversation tests](tests/test_choices.py) and [alert tests](tests/test_click.py).
 
 ## Features
+
+### Choose what to read first
+
+A real Telegram exchange with sample data. Tap **Project updates** to get the project news in the same chat.
+
+<table><tr>
+<td width="50%" valign="top"><img src="docs/choices.png" width="100%" alt="Daily briefing with two choices"></td>
+<td width="50%" valign="top"><img src="docs/reply.png" width="100%" alt="Selected topic and reply from Hermes"></td>
+</tr></table>
+
+### Local alerts
 
 <table>
 <tr>
@@ -80,7 +91,7 @@ Your backup just finished. You’re still in a meeting.<br>Want a reminder when 
 
 - Pending reminders survive gateway restarts.
 - Click filters duplicate events and accepts only the jobs you select for cron delivery.
-- **12 tests passed three times on each platform.**
+- Original alert testing:
   - Linux: Docker, Python 3.14, python-telegram-bot 22.6.
   - macOS: real Hermes 1.0.2 plugin loader and cron scheduler.
 - Cases include competing taps, replay, restarts, lost edits, route checks and file permissions.
@@ -90,6 +101,8 @@ Your backup just finished. You’re still in a meeting.<br>Want a reminder when 
 </details>
 
 ## Installation
+
+**[What’s new in 0.2.0](CHANGELOG.md)** · Conversational replies use two internal Hermes interfaces to check the chat and scheduled destination. Hermes updates may affect this feature. These instructions cover manual installation, not the catalog.
 
 | You need | Notes |
 | :--- | :--- |
@@ -106,7 +119,7 @@ PROFILE=${HERMES_HOME:-$HOME/.hermes}
 DIR="$PROFILE/plugins/hermes-click"
 mkdir -p "$PROFILE/plugins" &&
   mkdir "$DIR" &&
-  cp __init__.py plugin.yaml \
+  cp __init__.py choices.py plugin.yaml \
     "$DIR/" &&
   hermes plugins enable \
     hermes-click \
@@ -114,6 +127,24 @@ mkdir -p "$PROFILE/plugins" &&
 ```
 
 ## Configuration
+
+### Conversational replies (optional)
+
+Version 0.2.0 needs all three files above. To upgrade a manual installation, back up the plugin folder and replace only those files. Keep your databases. Skip `init` if you only want conversational replies.
+
+This permission lets the plugin submit your choice to the agent as a user message. Grant it only to a plugin you trust.
+
+```sh
+hermes config set \
+  plugins.entries.hermes-click.allow_gateway_injection \
+  true
+```
+
+Restart the gateway when safe and use a fresh conversation. Try “Ask me whether I want a summary or the full report.” Hermes can use native `clarify` buttons. Where the agent would otherwise list options in text, `hermes_click` offers 2–8 replies. The agent decides which format to use. You can still type. To revoke access, set the same key to `false` and restart the gateway.
+
+An agent-run job can ask one private Telegram recipient a question. A tap starts a new turn in the chat, not a continuation of the job. Script output does not automatically become a question.
+
+### Local alerts (optional)
 
 - Use the absolute profile path without symlinks. You must own it, with mode `0700`.
 - Replace both numeric IDs and `daily` with your own values. Use the bot ID, **never its token**.
@@ -151,6 +182,8 @@ click_alert status
 
 ## Usage
 
+### Local alerts
+
 | Where | Try |
 | :--- | :--- |
 | Hermes cron | For job `daily`, set `deliver: hermesclick:daily` and `wrap_response: false`. Substitute the exact job ID. |
@@ -185,11 +218,13 @@ Try the same event again. You should see `duplicate` instead of a second alert.
 
 ## Privacy and disclosure
 
+Conversation buttons expire after 24 hours. The plugin stores session references, routing data and hashes in `replies/choices.sqlite` under its data directory. Expired rows are cleared on the next database access. This does not erase Telegram or Hermes history.
+
 | Surface | In short |
 | :--- | :--- |
 | Telegram | Event ID, text, buttons, callback answers and receipts via the gateway bot |
 | SQLite | Plaintext `plugin-data/hermes-click/events.db` and temporary journal under the profile |
-| Agent | Click does not forward choices to a model. Regular replies follow gateway rules. |
+| Agent | The question and selected label enter the conversation and may reach your model provider. Local alert receipts are not forwarded to the agent. |
 
 <details><summary>Access and retention</summary>
 
