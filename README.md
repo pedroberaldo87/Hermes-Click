@@ -102,7 +102,7 @@ A real Telegram exchange with sample data. Tap **Project updates** to get the pr
 
 ## Installation
 
-**[What’s new in 0.2.1](CHANGELOG.md)** · Conversational replies use one internal Hermes interface to confirm that a scheduled run has exactly one private recipient. Chat identity comes from Hermes’s documented session reader. Hermes updates may affect the scheduled part. These instructions cover manual installation, not the catalog.
+**[What’s new in 0.2.1](CHANGELOG.md)** · Conversational replies use two internal Hermes interfaces: one confirms that a scheduled run has exactly one private recipient, the other asks the Telegram adapter who may tap a button. Chat identity comes from Hermes’s documented session reader. A Hermes update may break either check; the plugin then refuses to send. These instructions cover manual installation, not the catalog.
 
 | You need | Notes |
 | :--- | :--- |

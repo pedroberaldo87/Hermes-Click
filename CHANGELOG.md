@@ -3,7 +3,7 @@
 ## 0.2.1
 
 - Conversation checks read the session through Hermes’s documented `get_session_env` instead of an internal function. Click still accepts only a chat that Hermes bound to this turn, and now refuses to run if the process environment carries any session name it reads.
-- No change for users who keep the default setup. The scheduled-recipient check still uses one internal Hermes interface, because Hermes offers no public way to count recipients.
+- Two internal Hermes interfaces remain, because Hermes offers no public way to count a scheduled run’s recipients or to ask who may tap a button. If either breaks after a Hermes update, Click refuses to send.
 - Tests that run inside a Hermes session no longer inherit its session variables.
 
 ## 0.2.0

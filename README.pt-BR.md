@@ -102,7 +102,7 @@ Exemplo real do Telegram com dados fictícios. Ao tocar em **Project updates**, 
 
 ## Instalação
 
-**[Novidades da versão 0.2.1](CHANGELOG.md)** · As respostas usam uma interface interna do Hermes para confirmar que uma execução agendada tem exatamente um destinatário privado. A identidade da conversa vem do leitor de sessão documentado do Hermes. Mudanças no Hermes podem afetar a parte agendada. Instalação manual, não pelo catálogo.
+**[Novidades da versão 0.2.1](CHANGELOG.md)** · As respostas usam duas interfaces internas do Hermes: uma confirma que uma execução agendada tem exatamente um destinatário privado e a outra pergunta ao adaptador do Telegram quem pode tocar num botão. A identidade da conversa vem do leitor de sessão documentado do Hermes. Uma atualização do Hermes pode quebrar uma das verificações; nesse caso o plugin se recusa a enviar. Instalação manual, não pelo catálogo.
 
 | Requisito | Detalhes |
 | :--- | :--- |
