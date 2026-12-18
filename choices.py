@@ -67,10 +67,27 @@ DM_NEXT = (
 CRON_NEXT = "End now with [SILENT] only. A tap will start another turn."
 
 
-def env(key, default=""):
-    from gateway.session_context import bound_session_env
+# Every session name this plugin reads. The gateway binds them only in ContextVars and mirrors just
+# the session id into os.environ, so any of the others in the process environment is not the host's.
+READ = tuple("HERMES_SESSION_" + n for n in (
+    "PLATFORM", "CHAT_TYPE", "THREAD_ID", "PROFILE", "CHAT_ID", "KEY", "USER_ID", "ACTOR_ID", "MESSAGE_ID"
+)) + tuple("HERMES_CRON_AUTO_DELIVER_" + n for n in ("PLATFORM", "CHAT_ID", "THREAD_ID"))
 
-    return bound_session_env(key) or default
+
+def env(key, default=""):
+    from gateway.session_context import get_session_env
+
+    # get_session_env falls back to os.environ for a name this context never bound, and a bound
+    # value cannot be told from an ambient one. Hide ambient values; ambient() refuses the route.
+    if key != "HERMES_SESSION_ID" and key in os.environ:
+        return default
+    return get_session_env(key, "") or default
+
+
+def ambient():
+    # Fail closed: a refusal check (thread, profile) would read "" and pass if the name were hidden.
+    if any(key in os.environ for key in READ):
+        raise ValueError("Ambient session variable")
 
 
 def single_target(user):
@@ -95,6 +112,7 @@ def single_target(user):
 
 
 def scheduled(ctx, run):
+    ambient()
     user = env("HERMES_CRON_AUTO_DELIVER_CHAT_ID")
     if (
         not run.job_id
@@ -125,6 +143,7 @@ def permitted(ctx):
 
 
 def route(ctx):
+    ambient()
     if ctx.in_delegated_child() or ctx.fork_origin() or not permitted(ctx):
         raise ValueError("No live conversation")
     run = ctx.current_cron_execution()

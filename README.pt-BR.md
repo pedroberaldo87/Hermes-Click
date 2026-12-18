@@ -102,7 +102,7 @@ Exemplo real do Telegram com dados fictícios. Ao tocar em **Project updates**, 
 
 ## Instalação
 
-**[Novidades da versão 0.2.0](CHANGELOG.md)** · As respostas usam duas interfaces internas do Hermes para verificar a conversa e o destino agendado. Mudanças no Hermes podem afetar esse recurso. Instalação manual, não pelo catálogo.
+**[Novidades da versão 0.2.1](CHANGELOG.md)** · As respostas usam uma interface interna do Hermes para confirmar que uma execução agendada tem exatamente um destinatário privado. A identidade da conversa vem do leitor de sessão documentado do Hermes. Mudanças no Hermes podem afetar a parte agendada. Instalação manual, não pelo catálogo.
 
 | Requisito | Detalhes |
 | :--- | :--- |
@@ -130,7 +130,7 @@ mkdir -p "$PROFILE/plugins" &&
 
 ### Perguntas na conversa (opcional)
 
-A partir da versão 0.2.0, instale os três arquivos acima juntos. Para atualizar uma instalação manual, faça backup da pasta do plugin e substitua somente esses arquivos. Preserve os bancos de dados. Não é preciso executar `init` para usar apenas perguntas.
+A partir da versão 0.2.0 (inclusive a 0.2.1), instale os três arquivos acima juntos. Para atualizar uma instalação manual, faça backup da pasta do plugin e substitua somente esses arquivos. Preserve os bancos de dados. Não é preciso executar `init` para usar apenas perguntas.
 
 A permissão abaixo permite que o plugin envie a resposta ao agente como uma mensagem sua. Ative-a apenas em um plugin de confiança.
 

@@ -1,5 +1,5 @@
 name: hermes-click
-version: 0.2.0
+version: 0.2.1
 kind: platform
 description: Custom one-tap answers in private Telegram conversations and local alert receipts.
 provides_tools: [hermes_click]

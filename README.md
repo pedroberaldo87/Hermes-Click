@@ -102,7 +102,7 @@ A real Telegram exchange with sample data. Tap **Project updates** to get the pr
 
 ## Installation
 
-**[What’s new in 0.2.0](CHANGELOG.md)** · Conversational replies use two internal Hermes interfaces to check the chat and scheduled destination. Hermes updates may affect this feature. These instructions cover manual installation, not the catalog.
+**[What’s new in 0.2.1](CHANGELOG.md)** · Conversational replies use one internal Hermes interface to confirm that a scheduled run has exactly one private recipient. Chat identity comes from Hermes’s documented session reader. Hermes updates may affect the scheduled part. These instructions cover manual installation, not the catalog.
 
 | You need | Notes |
 | :--- | :--- |
@@ -130,7 +130,7 @@ mkdir -p "$PROFILE/plugins" &&
 
 ### Conversational replies (optional)
 
-Version 0.2.0 needs all three files above. To upgrade a manual installation, back up the plugin folder and replace only those files. Keep your databases. Skip `init` if you only want conversational replies.
+Versions 0.2.0 and later need all three files above. To upgrade a manual installation, back up the plugin folder and replace only those files. Keep your databases. Skip `init` if you only want conversational replies.
 
 This permission lets the plugin submit your choice to the agent as a user message. Grant it only to a plugin you trust.
 

@@ -3,6 +3,7 @@
 import asyncio
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -46,6 +47,12 @@ class Transport:
 
 class Choices(IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        # A test run started inside a Hermes session inherits these; the plugin refuses them by design.
+        clean = patch.dict(os.environ)
+        clean.start()
+        self.addCleanup(clean.stop)
+        for name in [n for n in os.environ if n.startswith(("HERMES_SESSION_", "HERMES_CRON_AUTO_DELIVER_"))]:
+            del os.environ[name]
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.data = Path(tmp.name).resolve() / "plugin-data" / "agent-plugin-click"
